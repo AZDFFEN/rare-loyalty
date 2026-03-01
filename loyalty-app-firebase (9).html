@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rare. Comme vous — Fidélité</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brown-dark:  #6B4C3B;
+  --brown-main:  #8B6355;
+  --brown-light: #A07860;
+  --bg:          #EDE0D4;
+  --bg-card:     #E8D9CC;
+  --bg-dark:     #2E1A10;
+  --bg-darker:   #1E0F08;
+  --text-dark:   #4A3428;
+  --gold:        #C9A96E;
+  --gold-light:  #E8D5B0;
+  --cream:       #FFF9F5;
+  --red:         #C0392B;
+  --green:       #6B8E5A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Lato',sans-serif;background:var(--bg-darker);color:var(--cream);min-height:100vh;}
+
+/* ── LOADING SCREEN ── */
+#loading-screen{
+  position:fixed;inset:0;background:var(--bg-darker);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:99999;transition:opacity 0.4s;
+}
+#loading-screen h1{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--gold-light);margin-bottom:12px;}
+#loading-screen p{font-size:0.75rem;color:var(--gold);letter-spacing:0.2em;text-transform:uppercase;opacity:0.7;margin-bottom:28px;}
+.loader{width:40px;height:40px;border:2px solid rgba(201,169,110,0.2);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── APP SHELL ── */
+.app{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;background:var(--bg-dark);
+  border-right:1px solid rgba(201,169,110,0.15);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:100;transition:transform 0.3s ease;
+}
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(201,169,110,0.15);}
+.sidebar-logo h1{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold-light);line-height:1.2;}
+.sidebar-logo p{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.7;margin-top:3px;}
+.sidebar-nav{padding:16px 0;flex:1;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 24px;cursor:pointer;transition:all 0.2s;color:rgba(232,213,176,0.6);font-size:0.85rem;letter-spacing:0.05em;border-left:3px solid transparent;}
+.nav-item:hover{background:rgba(201,169,110,0.08);color:var(--gold-light);}
+.nav-item.active{background:rgba(201,169,110,0.12);color:var(--gold-light);border-left-color:var(--gold);}
+.nav-icon{font-size:1.1rem;width:20px;text-align:center;}
+.sidebar-footer{padding:16px 24px;border-top:1px solid rgba(201,169,110,0.15);font-size:0.7rem;color:rgba(201,169,110,0.4);letter-spacing:0.1em;}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:64px;
+  background:var(--bg-dark);
+  border-bottom:1px solid rgba(201,169,110,0.12);
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold-light);}
+.hamburger{display:none;background:none;border:none;color:var(--gold);font-size:1.4rem;cursor:pointer;padding:4px 8px;}
+.content{padding:28px;flex:1;}
+
+/* PAGES */
+.page{display:none;animation:fadeIn 0.25s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{
+  background:var(--bg-dark);border:1px solid rgba(201,169,110,0.12);
+  border-radius:12px;padding:20px 22px;
+}
+.stat-label{font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);opacity:0.7;margin-bottom:8px;}
+.stat-value{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--gold-light);}
+.stat-sub{font-size:0.72rem;color:rgba(232,213,176,0.35);margin-top:3px;}
+
+/* TABLE WRAP */
+.table-wrap{background:var(--bg-dark);border:1px solid rgba(201,169,110,0.12);border-radius:12px;overflow:hidden;margin-bottom:24px;}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(201,169,110,0.1);flex-wrap:wrap;gap:10px;}
+.table-header h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold-light);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);opacity:0.7;padding:10px 16px;text-align:left;border-bottom:1px solid rgba(201,169,110,0.08);}
+td{padding:12px 16px;border-bottom:1px solid rgba(201,169,110,0.06);font-size:0.85rem;color:rgba(232,213,176,0.8);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(201,169,110,0.04);}
+tr{cursor:pointer;}
+.td-name{color:var(--gold-light);font-weight:600;}
+.td-email{color:rgba(201,169,110,0.7);font-size:0.8rem;}
+
+/* PROGRESS BAR */
+.progress-wrap{display:flex;align-items:center;gap:8px;}
+.progress-bar{flex:1;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;min-width:60px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--brown-main),var(--gold));border-radius:3px;transition:width 0.4s;}
+.progress-text{font-size:0.72rem;color:rgba(232,213,176,0.4);white-space:nowrap;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;}
+.badge-green{background:rgba(107,142,90,0.18);color:#9dc98c;border:1px solid rgba(107,142,90,0.3);}
+.badge-gold{background:rgba(201,169,110,0.18);color:var(--gold);border:1px solid rgba(201,169,110,0.3);}
+.badge-grey{background:rgba(255,255,255,0.06);color:rgba(232,213,176,0.5);border:1px solid rgba(255,255,255,0.1);}
+.badge-red{background:rgba(192,57,43,0.15);color:#e57373;border:1px solid rgba(192,57,43,0.25);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'Lato',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.2s;}
+.btn-gold{background:var(--gold);color:var(--bg-dark);}
+.btn-gold:hover{background:var(--gold-light);}
+.btn-outline{background:transparent;border:1px solid rgba(201,169,110,0.3);color:var(--gold);}
+.btn-outline:hover{background:rgba(201,169,110,0.1);}
+.btn-sm{padding:6px 12px;font-size:0.75rem;}
+.btn-danger{background:rgba(192,57,43,0.15);color:#e57373;border:1px solid rgba(192,57,43,0.25);}
+.btn-danger:hover{background:rgba(192,57,43,0.28);}
+
+/* SEARCH */
+.search-box{background:rgba(255,255,255,0.05);border:1px solid rgba(201,169,110,0.18);border-radius:8px;padding:8px 14px;color:var(--cream);font-family:'Lato',sans-serif;font-size:0.83rem;outline:none;transition:border-color 0.2s;width:220px;}
+.search-box:focus{border-color:rgba(201,169,110,0.45);}
+.search-box::placeholder{color:rgba(232,213,176,0.25);}
+
+/* FORM */
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);opacity:0.7;margin-bottom:7px;font-weight:700;}
+.form-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(201,169,110,0.2);border-radius:8px;padding:11px 14px;color:var(--cream);font-family:'Lato',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:rgba(201,169,110,0.5);}
+.form-input::placeholder{color:rgba(232,213,176,0.2);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,5,3,0.75);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg-dark);border:1px solid rgba(201,169,110,0.2);border-radius:16px;width:100%;max-width:440px;overflow:hidden;}
+.modal-top{height:3px;background:linear-gradient(90deg,var(--brown-dark),var(--gold),var(--brown-dark));}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 26px 0;}
+.modal-close{background:none;border:none;color:rgba(201,169,110,0.5);font-size:1.2rem;cursor:pointer;padding:2px 6px;border-radius:4px;}
+.modal-close:hover{color:var(--gold);}
+.modal-body{padding:20px 26px 26px;}
+.modal-footer{padding:0 26px 22px;display:flex;gap:10px;justify-content:flex-end;}
+
+/* CARD PAGE */
+.loyalty-card-outer{
+  background:linear-gradient(135deg,var(--brown-dark) 0%,#4A2E1C 50%,#3D2416 100%);
+  border-radius:20px;padding:28px 32px;max-width:480px;margin:0 auto 24px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  border:1px solid rgba(201,169,110,0.2);
+  position:relative;overflow:hidden;
+}
+.loyalty-card-outer::before{
+  content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;
+  border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,0.08),transparent 70%);
+}
+.card-brand{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--gold-light);margin-bottom:4px;}
+.card-sub{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:22px;}
+.card-owner{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold-light);margin-bottom:18px;}
+.stamps-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+.stamp{
+  width:40px;height:40px;border-radius:50%;
+  border:2px dashed rgba(201,169,110,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;transition:all 0.3s;
+}
+.stamp.filled{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(201,169,110,0.4);}
+.stamp.milestone{background:linear-gradient(135deg,var(--gold),var(--brown-light));border:none;}
+.card-progress-label{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(201,169,110,0.5);margin-bottom:6px;}
+.card-progress-bar{height:3px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
+.card-progress-fill{height:100%;background:linear-gradient(90deg,var(--brown-main),var(--gold));border-radius:2px;}
+
+/* QR */
+.qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+
+/* EMPTY STATE */
+.empty-state{padding:40px;text-align:center;color:rgba(201,169,110,0.3);}
+.es-icon{font-size:2.5rem;margin-bottom:10px;}
+
+/* ACTION BTNS in table */
+.action-btns{display:flex;gap:6px;flex-wrap:nowrap;}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--bg-dark);border:1px solid rgba(201,169,110,0.3);
+  color:var(--gold-light);padding:10px 22px;border-radius:20px;
+  font-size:0.82rem;letter-spacing:0.06em;
+  opacity:0;transition:all 0.3s;z-index:9999;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* SYNC INDICATOR */
+#sync-bar{
+  position:fixed;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--brown-dark),var(--gold),var(--brown-dark));
+  background-size:200% 100%;
+  animation:shimmer 1.2s linear infinite;
+  z-index:9999;display:none;
+}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+/* CONFETTI */
+@keyframes confetti-fall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+.confetti-piece{position:fixed;border-radius:2px;animation:confetti-fall linear forwards;pointer-events:none;z-index:9999;}
+
+/* MOBILE */
+@media(max-width:900px){
+  #page-card > div { grid-template-columns: 1fr !important; }
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .hamburger{display:block;}
+  .qr-grid{grid-template-columns:1fr;}
+  .content{padding:16px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+.overlay-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:90;}
+.overlay-bg.open{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div id="login-screen" style="display:none;position:fixed;inset:0;background:var(--bg-darker);z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:400px;">
+    <div style="background:var(--bg-dark);border:1px solid rgba(201,169,110,0.2);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
+      <!-- Top bar -->
+      <div style="height:3px;background:linear-gradient(90deg,var(--brown-dark),var(--gold),var(--brown-dark));"></div>
+      <!-- Header -->
+      <div style="background:linear-gradient(135deg,var(--brown-dark),#3D2416);padding:28px 32px;text-align:center;">
+        <div style="font-size:1.4rem;color:var(--gold);margin-bottom:8px;">✦</div>
+        <h1 style="font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--gold-light);font-weight:500;margin-bottom:4px;">Rare. Comme vous</h1>
+        <p style="font-size:0.62rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);opacity:0.55;">Accès administrateur</p>
+      </div>
+      <!-- Form -->
+      <div style="padding:28px 30px 32px;">
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:0.65rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);opacity:0.65;margin-bottom:7px;font-weight:700;">Email</label>
+          <input id="login-email" type="email" placeholder="votre@email.com"
+            style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(201,169,110,0.2);border-radius:8px;padding:12px 14px;color:var(--cream);font-family:'Lato',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;"
+            onfocus="this.style.borderColor='rgba(201,169,110,0.5)'"
+            onblur="this.style.borderColor='rgba(201,169,110,0.2)'"
+            onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()">
+        </div>
+        <div style="margin-bottom:20px;">
+          <label style="display:block;font-size:0.65rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);opacity:0.65;margin-bottom:7px;font-weight:700;">Mot de passe</label>
+          <input id="login-password" type="password" placeholder="••••••••"
+            style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(201,169,110,0.2);border-radius:8px;padding:12px 14px;color:var(--cream);font-family:'Lato',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;"
+            onfocus="this.style.borderColor='rgba(201,169,110,0.5)'"
+            onblur="this.style.borderColor='rgba(201,169,110,0.2)'"
+            onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div id="login-error" style="display:none;background:rgba(192,57,43,0.12);border:1px solid rgba(192,57,43,0.3);border-radius:6px;padding:10px 14px;color:#e57373;font-size:0.82rem;margin-bottom:14px;"></div>
+        <button id="login-btn" onclick="doLogin()"
+          style="width:100%;background:var(--gold);color:var(--bg-dark);border:none;border-radius:8px;padding:13px;font-family:'Lato',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;"
+          onmouseover="this.style.background='var(--gold-light)'" onmouseout="this.style.background='var(--gold)'">
+          Connexion
+        </button>
+        <p style="text-align:center;margin-top:16px;font-size:0.7rem;color:rgba(201,169,110,0.3);letter-spacing:0.06em;">Accès réservé aux administrateurs</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <h1>Rare. Comme vous</h1>
+  <p>Chargement en cours</p>
+  <div class="loader"></div>
+</div>
+
+<!-- SYNC BAR -->
+<div id="sync-bar"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="overlay-bg" id="overlayBg" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════ CLIENT REGISTRATION PAGE ═══════════════ -->
+<div id="client-page" style="display:none;min-height:100vh;background:var(--bg);align-items:center;justify-content:center;padding:24px 16px;">
+  <div style="width:100%;max-width:420px;margin:auto;">
+
+    <div id="cp-form" style="background:var(--bg-card);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(107,76,59,0.3);">
+      <div style="background:var(--brown-dark);padding:24px 32px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <span style="color:var(--bg);font-size:1.3rem;opacity:0.8;">✦</span>
+        <h1 style="font-family:'Cormorant Garamond',serif;color:var(--bg);font-size:1.9rem;font-weight:500;">Rare. Comme vous</h1>
+        <span style="color:var(--bg);font-size:1.3rem;opacity:0.8;">✦</span>
+      </div>
+      <div style="padding:26px 30px 30px;">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--text-dark);text-align:center;font-style:italic;margin-bottom:6px;">Rejoignez notre programme de fidélité</p>
+        <p style="font-size:0.78rem;color:rgba(74,52,40,0.5);text-align:center;margin-bottom:24px;line-height:1.7;">
+          <strong style="color:var(--brown-main);">−25%</strong> à votre 5e visite &nbsp;·&nbsp; <strong style="color:var(--brown-main);">−50%</strong> à votre 10e visite
+        </p>
+
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(74,52,40,0.5);margin-bottom:7px;font-weight:700;">Nom complet *</label>
+          <input id="cp-name" type="text" placeholder="ex : Sophie Martin"
+            style="width:100%;background:rgba(255,255,255,0.7);border:1.5px solid rgba(139,99,85,0.22);border-radius:8px;padding:12px 15px;color:var(--text-dark);font-family:'Lato',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;"
+            onfocus="this.style.borderColor='#8B6355'"
+            onblur="this.style.borderColor='rgba(139,99,85,0.22)'"
+            onkeydown="if(event.key==='Enter')document.getElementById('cp-email').focus()">
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label style="display:block;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(74,52,40,0.5);margin-bottom:7px;font-weight:700;">Adresse email *</label>
+          <input id="cp-email" type="email" placeholder="ex : sophie@email.com"
+            style="width:100%;background:rgba(255,255,255,0.7);border:1.5px solid rgba(139,99,85,0.22);border-radius:8px;padding:12px 15px;color:var(--text-dark);font-family:'Lato',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;"
+            onfocus="this.style.borderColor='#8B6355'"
+            onblur="this.style.borderColor='rgba(139,99,85,0.22)'"
+            onkeydown="if(event.key==='Enter')cpSubmit()">
+        </div>
+
+        <div id="cp-error" style="display:none;background:rgba(192,57,43,0.1);border:1.5px solid rgba(192,57,43,0.3);border-radius:8px;padding:11px 14px;color:#c0392b;font-size:0.83rem;margin-bottom:14px;line-height:1.6;"></div>
+
+        <button id="cp-btn" onclick="cpSubmit()"
+          style="width:100%;background:var(--brown-dark);color:var(--bg);border:none;border-radius:10px;padding:14px;font-family:'Cormorant Garamond',serif;font-size:1.1rem;cursor:pointer;transition:background 0.2s;letter-spacing:0.04em;"
+          onmouseover="this.style.background='#8B6355'" onmouseout="this.style.background='var(--brown-dark)'">
+          ✦ Créer ma carte de fidélité
+        </button>
+      </div>
+    </div>
+
+    <div id="cp-success" style="display:none;background:var(--bg-card);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(107,76,59,0.3);text-align:center;">
+      <div style="background:var(--brown-dark);padding:24px 32px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <span style="color:var(--bg);font-size:1.3rem;opacity:0.8;">✦</span>
+        <span style="font-family:'Cormorant Garamond',serif;color:var(--bg);font-size:1.9rem;font-weight:500;">Rare. Comme vous</span>
+        <span style="color:var(--bg);font-size:1.3rem;opacity:0.8;">✦</span>
+      </div>
+      <div style="padding:34px 30px;">
+        <div style="font-size:3.2rem;margin-bottom:12px;">🎉</div>
+        <h2 style="font-family:'Cormorant Garamond',serif;color:var(--text-dark);font-size:1.7rem;margin-bottom:10px;">Bienvenue !</h2>
+        <p style="color:rgba(74,52,40,0.65);font-size:0.9rem;line-height:1.8;margin-bottom:20px;">
+          Votre carte a été créée,<br><strong id="cp-success-name" style="color:var(--brown-dark);font-size:1.05rem;"></strong> !
+        </p>
+        <div style="background:rgba(139,99,85,0.09);border:1px solid rgba(139,99,85,0.2);border-radius:12px;padding:16px;">
+          <p style="font-size:0.62rem;color:var(--brown-main);letter-spacing:0.18em;text-transform:uppercase;margin-bottom:10px;">Votre progression</p>
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px;">
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed rgba(139,99,85,0.3);"></div>
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed rgba(139,99,85,0.3);"></div>
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed rgba(139,99,85,0.3);"></div>
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed rgba(139,99,85,0.3);"></div>
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--brown-main);opacity:0.45;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;color:var(--bg);font-size:0.7rem;font-weight:600;">25%</div>
+          </div>
+          <p style="font-size:0.72rem;color:rgba(74,52,40,0.45);">Visite 0 / 10</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN APP ═══════════════ -->
+<div class="app" id="admin-app" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>Rare.<br>Comme vous</h1>
+      <p>Système de fidélité</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="navigate('dashboard')"><span class="nav-icon">📊</span> Tableau de bord</div>
+      <div class="nav-item" onclick="navigate('clients')"><span class="nav-icon">👥</span> Clients</div>
+      <div class="nav-item" onclick="navigate('card')"><span class="nav-icon">🎴</span> Carte fidélité</div>
+      <div class="nav-item" onclick="navigate('qr')"><span class="nav-icon">📲</span> QR Inscription</div>
+      <div class="nav-item" onclick="navigate('register')"><span class="nav-icon">✍️</span> Inscription</div>
+    </nav>
+    <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:10px;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:8px;background:rgba(192,57,43,0.12);border:1px solid rgba(192,57,43,0.2);border-radius:6px;padding:8px 12px;color:#e57373;font-family:'Lato',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;width:100%;"
+        onmouseover="this.style.background='rgba(192,57,43,0.22)'" onmouseout="this.style.background='rgba(192,57,43,0.12)'">
+        <span>🚪</span> Déconnexion
+      </button>
+      <span>v2.0 &nbsp;·&nbsp; Firebase</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title" id="topbarTitle">Tableau de bord</span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Aperçu des clients</h3>
+            <input class="search-box" id="dashSearch" placeholder="Rechercher…" oninput="renderDashTable()">
+          </div>
+          <table><thead><tr><th>Code</th><th>Nom</th><th>Email</th><th>Visites</th><th>Progression</th><th>Statut</th><th></th></tr></thead>
+          <tbody id="dashTbody"></tbody></table>
+          <div class="empty-state" id="dashEmpty" style="display:none"><div class="es-icon">📊</div><p>Aucun client</p></div>
+        </div>
+      </div>
+
+      <!-- CLIENTS -->
+      <div class="page" id="page-clients">
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Tous les clients</h3>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input class="search-box" id="clientSearch" placeholder="Rechercher…" oninput="renderClientTable()">
+              <button class="btn btn-gold btn-sm" onclick="openAddModal()">+ Ajouter</button>
+            </div>
+          </div>
+          <table><thead><tr><th>Code</th><th>Nom</th><th>Email</th><th>Date</th><th>Visites</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="clientTbody"></tbody></table>
+          <div class="empty-state" id="clientEmpty" style="display:none"><div class="es-icon">👥</div><p>Aucun client</p></div>
+        </div>
+      </div>
+
+      <!-- CARTE -->
+      <div class="page" id="page-card">
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;">
+
+          <!-- LEFT: Card Display -->
+          <div>
+            <!-- Empty state when no client selected -->
+            <div id="cardEmptyState" style="background:var(--bg-dark);border:1px solid rgba(201,169,110,0.12);border-radius:16px;padding:60px 40px;text-align:center;">
+              <div style="font-size:3rem;margin-bottom:14px;opacity:0.4;">🎴</div>
+              <p style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold-light);margin-bottom:6px;">Sélectionnez un client</p>
+              <p style="font-size:0.78rem;color:rgba(201,169,110,0.35);">La carte de fidélité s'affichera ici</p>
+            </div>
+
+            <!-- Card when client selected -->
+            <div id="cardDisplay" style="display:none;">
+              <!-- Card Header -->
+              <div style="background:var(--brown-dark);border-radius:16px 16px 0 0;padding:22px 32px;display:flex;align-items:center;justify-content:center;gap:14px;border:1px solid rgba(201,169,110,0.2);border-bottom:none;">
+                <span style="color:rgba(232,213,176,0.6);font-size:1.1rem;">✦</span>
+                <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--cream);font-weight:500;letter-spacing:0.04em;">Rare. Comme vous</h2>
+                <span style="color:rgba(232,213,176,0.6);font-size:1.1rem;">✦</span>
+              </div>
+
+              <!-- Card Body -->
+              <div style="background:linear-gradient(160deg,#f0e4d7 0%,#e8d5c3 100%);border-radius:0 0 16px 16px;padding:28px 36px 32px;border:1px solid rgba(201,169,110,0.2);border-top:none;">
+
+                <!-- Owner label -->
+                <div style="text-align:center;margin-bottom:22px;">
+                  <p style="font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(107,76,59,0.5);margin-bottom:5px;">CARTE PERSONNELLE DE</p>
+                  <p id="cardOwnerName" style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#4A2E1C;font-weight:500;">—</p>
+                </div>
+
+                <!-- Row 1: 5 visits → −25% -->
+                <div style="margin-bottom:22px;">
+                  <p style="font-size:0.78rem;color:rgba(74,46,28,0.6);margin-bottom:12px;font-style:italic;">À votre 5<sup>e</sup> visite — profitez de −25 %, exclusivement pour vous.</p>
+                  <div style="display:flex;gap:10px;justify-content:center;align-items:center;">
+                    <div id="stampsRow1" style="display:flex;gap:10px;justify-content:center;"></div>
+                  </div>
+                </div>
+
+                <div style="height:1px;background:rgba(107,76,59,0.12);margin:0 -8px 22px;"></div>
+
+                <!-- Row 2: 10 visits → −50% -->
+                <div style="margin-bottom:18px;">
+                  <p style="font-size:0.78rem;color:rgba(74,46,28,0.6);margin-bottom:12px;font-style:italic;">À votre 10<sup>e</sup> visite — −50 %, parce que votre fidélité mérite d'être célébrée.</p>
+                  <div style="display:flex;gap:10px;justify-content:center;align-items:center;">
+                    <div id="stampsRow2" style="display:flex;gap:10px;justify-content:center;"></div>
+                  </div>
+                </div>
+
+                <!-- Footer label -->
+                <div style="text-align:center;margin-top:10px;">
+                  <p id="cardProgressLabel" style="font-size:0.72rem;color:rgba(74,46,28,0.4);letter-spacing:0.08em;">Visite 0 / 10</p>
+                </div>
+
+              </div><!-- /card body -->
+
+              <!-- Hidden elements kept for JS compatibility -->
+              <div style="display:none;">
+                <div id="stampsRow"></div>
+                <div class="card-progress-bar"><div class="card-progress-fill" id="cardProgressFill" style="width:0%"></div></div>
+              </div>
+
+              <div id="rewardBanner" style="display:none;background:rgba(107,142,90,0.15);border:1px solid rgba(107,142,90,0.3);border-radius:10px;padding:14px 18px;text-align:center;color:#9dc98c;font-size:0.88rem;margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Client Panel -->
+          <div style="background:var(--bg-dark);border:1px solid rgba(201,169,110,0.12);border-radius:16px;overflow:hidden;">
+            <div style="padding:18px 20px;border-bottom:1px solid rgba(201,169,110,0.1);">
+              <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--gold-light);">Sélectionner un client</h3>
+            </div>
+            <div style="padding:18px 20px;">
+
+              <!-- Select -->
+              <div style="margin-bottom:18px;">
+                <p style="font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);opacity:0.7;margin-bottom:7px;font-weight:700;">Client</p>
+                <select id="cardClientSelect" class="form-input" onchange="loadClientCard()" style="width:100%;">
+                  <option value="">— Choisir un client —</option>
+                </select>
+              </div>
+
+              <!-- Client info (hidden until selected) -->
+              <div id="cardClientInfo" style="display:none;">
+                <div style="margin-bottom:12px;">
+                  <p style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:5px;">Code carte</p>
+                  <span id="cardInfoCode" style="font-family:'Lato',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.22em;color:var(--gold);background:rgba(201,169,110,0.1);padding:4px 12px;border-radius:6px;border:1px solid rgba(201,169,110,0.25);">—</span>
+                </div>
+                <div style="margin-bottom:12px;">
+                  <p style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:4px;">Email</p>
+                  <p id="cardInfoEmail" style="font-size:0.82rem;color:var(--gold-light);font-weight:600;"></p>
+                </div>
+                <div style="margin-bottom:12px;">
+                  <p style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:4px;">Inscrit le</p>
+                  <p id="cardInfoDate" style="font-size:0.82rem;color:rgba(232,213,176,0.8);"></p>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                  <div>
+                    <p style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:4px;">Visites</p>
+                    <p id="cardInfoVisits" style="font-size:0.85rem;color:rgba(232,213,176,0.8);"></p>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+                  <div>
+                    <p style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:5px;">Restant 25%</p>
+                    <div id="cardInfo25"></div>
+                  </div>
+                  <div>
+                    <p style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:5px;">Restant 50%</p>
+                    <div id="cardInfo50"></div>
+                  </div>
+                </div>
+
+                <!-- Reward alert -->
+                <div id="cardRewardAlert" style="display:none;background:rgba(201,169,110,0.1);border:1px solid rgba(201,169,110,0.25);border-radius:8px;padding:10px 12px;font-size:0.78rem;color:var(--gold-light);margin-bottom:16px;line-height:1.5;"></div>
+
+                <!-- Action buttons -->
+                <button class="btn btn-gold" style="width:100%;margin-bottom:8px;justify-content:center;" onclick="addVisit()">+ Enregistrer visite</button>
+                <button class="btn btn-outline" style="width:100%;justify-content:center;" onclick="openEditFromCard()">Modifier</button>
+                <button class="btn btn-danger" style="width:100%;margin-top:8px;justify-content:center;" onclick="deleteFromCard()">Supprimer</button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- QR -->
+      <div class="page" id="page-qr">
+        <div class="qr-grid">
+          <div class="table-wrap">
+            <div class="table-header"><h3>📲 QR Code d'inscription</h3></div>
+            <div style="padding:28px 24px;text-align:center;">
+              <p style="font-size:0.78rem;color:rgba(232,213,176,0.45);margin-bottom:18px;">Affichez ce QR dans votre établissement</p>
+              <div style="display:inline-block;background:#fff;padding:14px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.4);">
+                <canvas id="qrCanvas" width="200" height="200"></canvas>
+              </div>
+              <div style="margin-top:14px;background:rgba(201,169,110,0.08);border:1px solid rgba(201,169,110,0.2);border-radius:6px;padding:10px 14px;">
+                <p style="font-size:0.65rem;color:rgba(232,213,176,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Lien client</p>
+                <p id="qrLinkDisplay" style="font-size:0.75rem;color:var(--gold);word-break:break-all;"></p>
+              </div>
+              <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-gold btn-sm" onclick="downloadQR()">⬇ Télécharger</button>
+                <button class="btn btn-outline btn-sm" onclick="copyQrLink()">📋 Copier</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <div class="table-header"><h3>Inscriptions via QR</h3></div>
+            <table><thead><tr><th>Nom</th><th>Email</th><th>Date</th></tr></thead>
+            <tbody id="qrTbody"></tbody></table>
+            <div class="empty-state" id="qrEmpty" style="display:none"><div class="es-icon">📲</div><p>Aucune inscription</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSCRIPTION (ADMIN) -->
+      <div class="page" id="page-register">
+        <div style="display:flex;justify-content:center;">
+          <div style="width:100%;max-width:460px;">
+            <div id="reg-form-card" style="background:var(--bg-dark);border:1px solid rgba(201,169,110,0.15);border-radius:20px;overflow:hidden;">
+              <div style="background:var(--brown-dark);padding:22px 30px;display:flex;align-items:center;justify-content:center;gap:12px;">
+                <span style="color:var(--bg);opacity:0.8;">✦</span>
+                <h2 style="font-family:'Cormorant Garamond',serif;color:var(--bg);font-size:1.7rem;font-weight:500;">Rare. Comme vous</h2>
+                <span style="color:var(--bg);opacity:0.8;">✦</span>
+              </div>
+              <div style="padding:24px 28px 28px;">
+                <p style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold-light);text-align:center;font-style:italic;margin-bottom:20px;">Inscription au programme de fidélité</p>
+                <div class="form-group">
+                  <label class="form-label">Nom complet *</label>
+                  <input class="form-input" id="reg-name" placeholder="ex : Sophie Martin" onkeydown="if(event.key==='Enter')document.getElementById('reg-email').focus()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Adresse email *</label>
+                  <input class="form-input" id="reg-email" type="email" placeholder="ex : sophie@email.com" onkeydown="if(event.key==='Enter')submitRegister()">
+                </div>
+                <div id="reg-error" style="display:none;background:rgba(192,57,43,0.12);border:1px solid rgba(192,57,43,0.3);border-radius:6px;padding:10px 14px;color:#e57373;font-size:0.82rem;margin-bottom:14px;"></div>
+                <button onclick="submitRegister()" style="width:100%;background:var(--gold);color:var(--bg-dark);border:none;border-radius:8px;padding:13px;font-family:'Lato',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='var(--gold-light)'" onmouseout="this.style.background='var(--gold)'">
+                  Créer la carte
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /admin-app -->
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal-overlay" id="addModalOverlay">
+  <div class="modal">
+    <div class="modal-top"></div>
+    <div class="modal-header">
+      <div><h3 style="font-family:'Cormorant Garamond',serif;color:var(--gold-light);font-size:1.2rem;">Nouveau client</h3></div>
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nom complet *</label><input class="form-input" id="modalName" placeholder="Nom complet"></div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="modalEmail" type="email" placeholder="email@exemple.com"></div>
+      <div id="modalError" style="display:none;background:rgba(192,57,43,0.12);border:1px solid rgba(192,57,43,0.3);border-radius:6px;padding:10px 14px;color:#e57373;font-size:0.82rem;margin-bottom:8px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeAddModal()">Annuler</button>
+      <button class="btn btn-gold btn-sm" onclick="submitAddModal()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CLIENT MODAL -->
+<div class="modal-overlay" id="editModalOverlay">
+  <div class="modal">
+    <div class="modal-top"></div>
+    <div class="modal-header">
+      <div><h3 style="font-family:'Cormorant Garamond',serif;color:var(--gold-light);font-size:1.2rem;">Modifier le client</h3></div>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nom complet</label><input class="form-input" id="editName"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="editEmail" type="email"></div>
+      <div class="form-group"><label class="form-label">Visites</label><input class="form-input" id="editVisits" type="number" min="0" max="20"></div>
+      <input type="hidden" id="editId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteClient()">Supprimer</button>
+      <button class="btn btn-outline btn-sm" onclick="closeEditModal()">Annuler</button>
+      <button class="btn btn-gold btn-sm" onclick="submitEdit()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ FIREBASE + APP LOGIC ═══════════════ -->
+<script type="module">
+import { initializeApp }         from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy }
+                                  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+                                  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+// ── FIREBASE CONFIG ──
+const firebaseConfig = {
+  apiKey:            "AIzaSyAk-0cEjB20TedhXYL1L7PlnXP-f_l59sg",
+  authDomain:        "rare-loyalty.firebaseapp.com",
+  projectId:         "rare-loyalty",
+  storageBucket:     "rare-loyalty.firebasestorage.app",
+  messagingSenderId: "518019772075",
+  appId:             "1:518019772075:web:de866672ef3b7db5aa91ee"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db    = getFirestore(fbApp);
+const auth  = getAuth(fbApp);
+const COL   = "clients";
+const ADMIN_EMAIL = "hossameldenn1@gmail.com";
+
+// ── STATE ──
+let clients = [];
+let selectedClientId = null;
+
+// ── HELPERS ──
+function genId() { return 'c_' + Date.now() + '_' + Math.random().toString(36).substr(2,5); }
+function esc(s)  { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
+}
+function showSync()  { document.getElementById('sync-bar').style.display = 'block'; }
+function hideSync()  { document.getElementById('sync-bar').style.display = 'none'; }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── FIREBASE CRUD ──
+async function fbAdd(data) {
+  showSync();
+  try { await addDoc(collection(db, COL), data); } finally { hideSync(); }
+}
+async function fbUpdate(id, data) {
+  showSync();
+  try { await updateDoc(doc(db, COL, id), data); } finally { hideSync(); }
+}
+async function fbDelete(id) {
+  showSync();
+  try { await deleteDoc(doc(db, COL, id)); } finally { hideSync(); }
+}
+
+// ── REALTIME LISTENER ──
+function startListener() {
+  const q = query(collection(db, COL), orderBy('createdAt','asc'));
+  onSnapshot(q, snap => {
+    clients = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    renderStats();
+    renderDashTable();
+    renderClientTable();
+    renderQRTable();
+    if (selectedClientId) loadClientCard();
+  }, err => {
+    console.error(err);
+    showToast('⚠️ Erreur de connexion Firebase');
+  });
+}
+
+// ── INIT ──
+function isClientPage() {
+  return new URLSearchParams(window.location.search).get('page') === 'register';
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  const params = new URLSearchParams(window.location.search);
+  const clientParam = params.get('client');
+
+  if (isClientPage()) {
+    // CLIENT REGISTRATION VIEW — no auth needed
+    document.getElementById('loading-screen').style.display = 'none';
+    const cp = document.getElementById('client-page');
+    cp.style.display = 'flex';
+    try {
+      const snap = await getDocs(collection(db, COL));
+      clients = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    } catch(e) { /* offline fallback */ }
+    setTimeout(() => document.getElementById('cp-name').focus(), 300);
+    return;
+  }
+
+  // ADMIN VIEW — guard with Firebase Auth
+  onAuthStateChanged(auth, user => {
+    document.getElementById('loading-screen').style.display = 'none';
+
+    if (user && user.email === ADMIN_EMAIL) {
+      // ✅ Authenticated admin
+      document.getElementById('login-screen').style.display  = 'none';
+      document.getElementById('admin-app').style.display     = 'flex';
+
+      if (clientParam) selectedClientId = clientParam;
+      startListener();
+      renderQRCode();
+      document.getElementById('qrLinkDisplay').textContent = getRegisterURL();
+      if (clientParam) setTimeout(() => navigate('card'), 200);
+    } else {
+      // 🔒 Not authenticated — show login
+      document.getElementById('login-screen').style.display  = 'flex';
+      document.getElementById('admin-app').style.display     = 'none';
+      setTimeout(() => document.getElementById('login-email').focus(), 200);
+    }
+  });
+});
+
+// ── LOGIN ──
+window.doLogin = async function() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  const btn      = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+
+  if (!email || !password) {
+    errEl.textContent = '⚠️ Veuillez remplir tous les champs.';
+    errEl.style.display = 'block'; return;
+  }
+  if (email !== ADMIN_EMAIL) {
+    errEl.textContent = '⛔ Accès refusé — email non autorisé.';
+    errEl.style.display = 'block'; return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Connexion…';
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    // onAuthStateChanged will handle the rest
+  } catch(e) {
+    let msg = '⚠️ Email ou mot de passe incorrect.';
+    if (e.code === 'auth/too-many-requests') msg = '⚠️ Trop de tentatives. Réessayez plus tard.';
+    errEl.textContent = msg; errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Connexion';
+  }
+};
+
+// ── LOGOUT ──
+window.doLogout = async function() {
+  await signOut(auth);
+  showToast('👋 Déconnecté avec succès');
+};
+
+// ══════════════════════════════════════════════
+//  CLIENT PAGE SUBMIT
+// ══════════════════════════════════════════════
+window.cpSubmit = async function() {
+  const nameEl  = document.getElementById('cp-name');
+  const emailEl = document.getElementById('cp-email');
+  const errEl   = document.getElementById('cp-error');
+  const btn     = document.getElementById('cp-btn');
+  const name    = nameEl.value.trim();
+  const email   = emailEl.value.trim();
+
+  errEl.style.display = 'none';
+  nameEl.style.borderColor  = 'rgba(139,99,85,0.22)';
+  emailEl.style.borderColor = 'rgba(139,99,85,0.22)';
+
+  if (!name || !email) { cpErr('⚠️ Veuillez remplir tous les champs.'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { cpErr('⚠️ Adresse email invalide.'); return; }
+  if (clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase())) {
+    cpErr('⚠️ Ce nom est déjà utilisé — veuillez choisir un autre nom.');
+    nameEl.style.borderColor = '#c0392b'; nameEl.focus(); return;
+  }
+  if (clients.find(c => c.email.toLowerCase() === email.toLowerCase())) {
+    cpErr('⚠️ Cet email est déjà utilisé — veuillez en choisir un autre.');
+    emailEl.style.borderColor = '#c0392b'; emailEl.focus(); return;
+  }
+
+  btn.disabled = true; btn.textContent = '⏳ Création en cours…';
+  try {
+    await fbAdd({ name, email, visits: 0, createdAt: new Date().toISOString(), source: 'qr' });
+    document.getElementById('cp-form').style.display    = 'none';
+    document.getElementById('cp-success').style.display = 'block';
+    document.getElementById('cp-success-name').textContent = name;
+    confetti();
+  } catch(e) {
+    cpErr('⚠️ Erreur de connexion. Réessayez.');
+    btn.disabled = false; btn.textContent = '✦ Créer ma carte de fidélité';
+  }
+};
+function cpErr(msg) {
+  const e = document.getElementById('cp-error');
+  e.textContent = msg; e.style.display = 'block';
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+window.navigate = function(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const pages = ['dashboard','clients','card','qr','register'];
+  const idx = pages.indexOf(page);
+  document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
+  const titles = { dashboard:'Tableau de bord', clients:'Clients', card:'Carte de fidélité', qr:'QR Inscription', register:'Inscription' };
+  document.getElementById('topbarTitle').textContent = titles[page] || '';
+  if (page === 'card')     populateCardSelect();
+  if (page === 'qr')       { renderQRCode(); document.getElementById('qrLinkDisplay').textContent = getRegisterURL(); renderQRTable(); }
+  if (page === 'register') resetRegForm();
+  closeSidebar();
+};
+
+window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlayBg').classList.toggle('open'); };
+window.closeSidebar  = function() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlayBg').classList.remove('open'); };
+
+// ══════════════════════════════════════════════
+//  RENDER STATS
+// ══════════════════════════════════════════════
+function renderStats() {
+  const total    = clients.length;
+  const active   = clients.filter(c => c.visits > 0).length;
+  const disc25   = clients.filter(c => c.visits >= 5 && c.visits < 10).length;
+  const disc50   = clients.filter(c => c.visits >= 10).length;
+  const avgV     = total ? (clients.reduce((s,c) => s + (c.visits||0), 0) / total).toFixed(1) : '0';
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total clients</div><div class="stat-value">${total}</div><div class="stat-sub">inscrits</div></div>
+    <div class="stat-card"><div class="stat-label">Actifs</div><div class="stat-value">${active}</div><div class="stat-sub">ont visité au moins 1×</div></div>
+    <div class="stat-card"><div class="stat-label">−25% actif</div><div class="stat-value">${disc25}</div><div class="stat-sub">5–9 visites</div></div>
+    <div class="stat-card"><div class="stat-label">−50% actif</div><div class="stat-value">${disc50}</div><div class="stat-sub">10+ visites</div></div>
+    <div class="stat-card"><div class="stat-label">Moy. visites</div><div class="stat-value">${avgV}</div><div class="stat-sub">par client</div></div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  RENDER DASHBOARD TABLE
+// ══════════════════════════════════════════════
+function renderDashTable() {
+  const q = (document.getElementById('dashSearch')?.value || '').toLowerCase();
+  const filtered = clients.filter(c => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || (c.code||'').toLowerCase().includes(q));
+  const tbody = document.getElementById('dashTbody');
+  const empty = document.getElementById('dashEmpty');
+  if (!filtered.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map(c => {
+    const pct = Math.min((c.visits||0)/10*100, 100);
+    return `<tr onclick="openCardFor('${c._docId}')">
+      <td><span style="font-family:'Lato',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.18em;color:var(--gold);background:rgba(201,169,110,0.1);padding:2px 7px;border-radius:5px;border:1px solid rgba(201,169,110,0.2);">${esc(c.code||'—')}</span></td>
+      <td class="td-name">${esc(c.name)}</td>
+      <td class="td-email">${esc(c.email)}</td>
+      <td>${c.visits||0}</td>
+      <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-text">${c.visits||0}/10</span></div></td>
+      <td>${getBadge(c.visits||0)}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openEdit('${c._docId}')">✏️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  RENDER CLIENT TABLE
+// ══════════════════════════════════════════════
+function renderClientTable() {
+  const q = (document.getElementById('clientSearch')?.value || '').toLowerCase();
+  const filtered = clients.filter(c => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || (c.code||'').toLowerCase().includes(q));
+  const tbody = document.getElementById('clientTbody');
+  const empty = document.getElementById('clientEmpty');
+  if (!filtered.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map(c => `
+    <tr onclick="openCardFor('${c._docId}')">
+      <td><span style="font-family:'Lato',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.18em;color:var(--gold);background:rgba(201,169,110,0.1);padding:2px 7px;border-radius:5px;border:1px solid rgba(201,169,110,0.2);">${esc(c.code||'—')}</span></td>
+      <td class="td-name">${esc(c.name)}</td>
+      <td class="td-email">${esc(c.email)}</td>
+      <td>${formatDate(c.createdAt)}</td>
+      <td>${c.visits||0}</td>
+      <td>${getBadge(c.visits||0)}</td>
+      <td><div class="action-btns">
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openEdit('${c._docId}')">✏️ Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();confirmDelete('${c._docId}')">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  RENDER QR TABLE
+// ══════════════════════════════════════════════
+function renderQRTable() {
+  const qrClients = clients.filter(c => c.source === 'qr').slice().reverse();
+  const tbody = document.getElementById('qrTbody');
+  const empty = document.getElementById('qrEmpty');
+  if (!qrClients.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = qrClients.map(c => `<tr onclick="openCardFor('${c._docId}')">
+    <td class="td-name">${esc(c.name)}</td>
+    <td class="td-email">${esc(c.email)}</td>
+    <td>${formatDate(c.createdAt)}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  BADGE
+// ══════════════════════════════════════════════
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const existing = new Set(clients.map(c => c.code).filter(Boolean));
+  let code;
+  do { code = Array.from({length:5}, () => chars[Math.floor(Math.random()*chars.length)]).join(''); }
+  while (existing.has(code));
+  return code;
+}
+
+function getBadge(v) {
+  if (v >= 10) return `<span class="badge badge-green">−50% actif</span>`;
+  if (v >= 5)  return `<span class="badge badge-gold">−25% actif</span>`;
+  if (v > 0)   return `<span class="badge badge-grey">En cours</span>`;
+  return `<span class="badge badge-red">Nouveau</span>`;
+}
+
+// ══════════════════════════════════════════════
+//  CARD PAGE
+// ══════════════════════════════════════════════
+function populateCardSelect() {
+  const sel = document.getElementById('cardClientSelect');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— Choisir un client —</option>';
+  clients.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c._docId; opt.textContent = c.name;
+    if (c._docId === prev || c._docId === selectedClientId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  if (sel.value) loadClientCard();
+}
+window.loadClientCard = function() {
+  const id = document.getElementById('cardClientSelect').value;
+  selectedClientId = id;
+  const client = clients.find(c => c._docId === id);
+  const emptyState = document.getElementById('cardEmptyState');
+  const cardDisplay = document.getElementById('cardDisplay');
+  const clientInfo = document.getElementById('cardClientInfo');
+
+  if (!client) {
+    cardDisplay.style.display = 'none';
+    emptyState.style.display = 'block';
+    clientInfo.style.display = 'none';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  cardDisplay.style.display = 'block';
+  clientInfo.style.display = 'block';
+
+  // Card owner
+  document.getElementById('cardOwnerName').textContent = client.name;
+
+  const v = client.visits || 0;
+
+  // --- ROW 1: visits 1-5 (milestone = 5 → 25%) ---
+  const row1 = document.getElementById('stampsRow1');
+  row1.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const s = document.createElement('div');
+    const filled = i <= v;
+    if (i === 5) {
+      // milestone stamp
+      s.style.cssText = `width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-weight:600;transition:all 0.3s;`;
+      if (filled) {
+        s.style.background = 'linear-gradient(135deg,#6B4C3B,#8B6355)';
+        s.style.color = '#fff';
+        s.innerHTML = '✓';
+        s.style.fontSize = '1.3rem';
+      } else {
+        s.style.background = 'rgba(107,76,59,0.15)';
+        s.style.border = '2px solid rgba(107,76,59,0.3)';
+        s.style.color = 'rgba(107,76,59,0.7)';
+        s.innerHTML = '<span style="font-size:0.75rem;font-weight:700;">25%</span>';
+      }
+    } else {
+      s.style.cssText = `width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all 0.3s;`;
+      if (filled) {
+        s.style.background = 'linear-gradient(135deg,#6B4C3B,#8B6355)';
+        s.style.color = '#fff';
+        s.innerHTML = '✓';
+      } else {
+        s.style.border = '2px dashed rgba(107,76,59,0.3)';
+      }
+    }
+    row1.appendChild(s);
+  }
+
+  // --- ROW 2: visits 6-10 (milestone = 10 → 50%) - show 4 + milestone ---
+  const row2 = document.getElementById('stampsRow2');
+  row2.innerHTML = '';
+  for (let i = 6; i <= 10; i++) {
+    const s = document.createElement('div');
+    const filled = i <= v;
+    if (i === 10) {
+      s.style.cssText = `width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-weight:600;transition:all 0.3s;`;
+      if (filled) {
+        s.style.background = 'linear-gradient(135deg,#6B4C3B,#A07860)';
+        s.style.color = '#fff';
+        s.innerHTML = '✓';
+        s.style.fontSize = '1.3rem';
+      } else {
+        s.style.background = 'rgba(107,76,59,0.15)';
+        s.style.border = '2px solid rgba(107,76,59,0.3)';
+        s.style.color = 'rgba(107,76,59,0.7)';
+        s.innerHTML = '<span style="font-size:0.75rem;font-weight:700;">50%</span>';
+      }
+    } else {
+      s.style.cssText = `width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all 0.3s;`;
+      if (filled) {
+        s.style.background = 'linear-gradient(135deg,#6B4C3B,#8B6355)';
+        s.style.color = '#fff';
+        s.innerHTML = '✓';
+      } else {
+        s.style.border = '2px dashed rgba(107,76,59,0.3)';
+      }
+    }
+    row2.appendChild(s);
+  }
+
+  // Progress label
+  document.getElementById('cardProgressLabel').textContent = `Visite ${v} / 10`;
+  document.getElementById('cardProgressFill').style.width = Math.min(v/10*100,100) + '%';
+
+  // Banner
+  const banner = document.getElementById('rewardBanner');
+  if (v >= 10) { banner.style.display='block'; banner.textContent = '🎉 Félicitations ! Réduction −50% active !'; }
+  else if (v >= 5) { banner.style.display='block'; banner.textContent = '🏷️ Bravo ! Réduction −25% active !'; }
+  else { banner.style.display='none'; }
+
+  // --- Right panel info ---
+  document.getElementById('cardInfoCode').textContent  = client.code  || '—';
+  document.getElementById('cardInfoEmail').textContent = client.email || '—';
+  const dateStr = client.createdAt ? new Date(client.createdAt).toLocaleDateString('fr-FR', {day:'numeric',month:'short',year:'numeric'}) : '—';
+  document.getElementById('cardInfoDate').textContent = dateStr;
+  document.getElementById('cardInfoVisits').textContent = `${v} / 10`;
+
+  const rem25 = Math.max(0, 5 - v);
+  const rem50 = Math.max(0, 10 - v);
+  const el25 = document.getElementById('cardInfo25');
+  const el50 = document.getElementById('cardInfo50');
+
+  if (rem25 === 0) {
+    el25.innerHTML = '<span class="badge badge-green" style="font-size:0.7rem;">✅ Débloqué</span>';
+  } else {
+    el25.innerHTML = `<span style="font-size:0.82rem;color:rgba(232,213,176,0.7);">${rem25} visite(s)</span>`;
+  }
+  if (rem50 === 0) {
+    el50.innerHTML = '<span class="badge badge-green" style="font-size:0.7rem;">✅ Débloqué</span>';
+  } else {
+    el50.innerHTML = `<span style="font-size:0.82rem;color:rgba(232,213,176,0.7);">${rem50} visite(s)</span>`;
+  }
+
+  // Update visit button state
+  const visitBtn = document.querySelector('#page-card .btn-gold');
+  if (visitBtn) {
+    if (v >= 10) {
+      visitBtn.disabled = true;
+      visitBtn.style.opacity = '0.4';
+      visitBtn.style.cursor = 'not-allowed';
+      visitBtn.textContent = '✅ Maximum atteint';
+    } else {
+      visitBtn.disabled = false;
+      visitBtn.style.opacity = '1';
+      visitBtn.style.cursor = 'pointer';
+      visitBtn.textContent = '+ Enregistrer visite';
+    }
+  }
+
+  // Reward alert in right panel
+  const alert = document.getElementById('cardRewardAlert');
+  if (v >= 5 && v < 10) {
+    alert.style.display = 'block';
+    alert.innerHTML = '🏷️ &nbsp;−25% débloqué ! Continuez votre parcours.';
+  } else if (v >= 10) {
+    alert.style.display = 'block';
+    alert.innerHTML = '🎉 &nbsp;−50% débloqué ! Bravo !';
+  } else {
+    alert.style.display = 'none';
+  }
+};
+window.addVisit = async function() {
+  const id = document.getElementById('cardClientSelect').value;
+  if (!id) return;
+  const c = clients.find(x => x._docId === id);
+  if (!c) return;
+  const oldV = c.visits || 0;
+  if (oldV >= 10) {
+    showToast('🔒 Maximum de 10 visites atteint !');
+    return;
+  }
+  const newV = oldV + 1;
+  await fbUpdate(id, { visits: newV });
+  showToast(`✅ Visite ajoutée — ${c.name} : ${newV} visite${newV>1?'s':''}`);
+  if (newV === 5) {
+    setTimeout(() => showRewardCelebration(c.name, 25), 400);
+  } else if (newV === 10) {
+    setTimeout(() => showRewardCelebration(c.name, 50), 400);
+  }
+};
+
+function showRewardCelebration(name, percent) {
+  confetti();
+}
+window.removeVisit = async function() {
+  const id = document.getElementById('cardClientSelect').value;
+  if (!id) return;
+  const c = clients.find(x => x._docId === id);
+  if (!c || (c.visits||0) <= 0) return;
+  const newV = (c.visits||0) - 1;
+  await fbUpdate(id, { visits: newV });
+  showToast(`↩️ Visite retirée — ${c.name} : ${newV} visite${newV>1?'s':''}`);
+};
+window.openEditFromCard = function() {
+  const id = document.getElementById('cardClientSelect').value;
+  if (id) openEdit(id);
+};
+window.deleteFromCard = async function() {
+  const id = document.getElementById('cardClientSelect').value;
+  if (!id) return;
+  const c = clients.find(x => x._docId === id);
+  if (!confirm(`Supprimer ${c?.name} ?`)) return;
+  await fbDelete(id);
+  showToast('🗑️ Client supprimé');
+  document.getElementById('cardClientSelect').value = '';
+  loadClientCard();
+};
+window.openCardFor = function(id) {
+  selectedClientId = id;
+  navigate('card');
+  setTimeout(() => {
+    populateCardSelect();
+    document.getElementById('cardClientSelect').value = id;
+    loadClientCard();
+  }, 50);
+};
+
+// ══════════════════════════════════════════════
+//  ADD MODAL
+// ══════════════════════════════════════════════
+window.openAddModal = function() {
+  document.getElementById('modalName').value = '';
+  document.getElementById('modalEmail').value = '';
+  document.getElementById('modalError').style.display = 'none';
+  document.getElementById('addModalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('modalName').focus(), 100);
+};
+window.closeAddModal = function() { document.getElementById('addModalOverlay').classList.remove('open'); };
+window.submitAddModal = async function() {
+  const name  = document.getElementById('modalName').value.trim();
+  const email = document.getElementById('modalEmail').value.trim();
+  const errEl = document.getElementById('modalError');
+  errEl.style.display = 'none';
+  if (!name || !email) { errEl.textContent='⚠️ Remplissez tous les champs.'; errEl.style.display='block'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent='⚠️ Email invalide.'; errEl.style.display='block'; return; }
+  if (clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase())) { errEl.textContent='⚠️ Ce nom est déjà utilisé.'; errEl.style.display='block'; return; }
+  if (clients.find(c => c.email.toLowerCase() === email.toLowerCase())) { errEl.textContent='⚠️ Cet email est déjà utilisé.'; errEl.style.display='block'; return; }
+  const code4 = genCode();
+  await fbAdd({ name, email, visits: 0, createdAt: new Date().toISOString(), source: 'manual', code: code4 });
+  closeAddModal();
+  showToast(`✅ ${name} ajouté(e) !`);
+  confetti();
+};
+
+// ══════════════════════════════════════════════
+//  EDIT MODAL
+// ══════════════════════════════════════════════
+window.openEdit = function(id) {
+  const c = clients.find(x => x._docId === id);
+  if (!c) return;
+  document.getElementById('editId').value     = id;
+  document.getElementById('editName').value   = c.name;
+  document.getElementById('editEmail').value  = c.email;
+  document.getElementById('editVisits').value = c.visits||0;
+  document.getElementById('editModalOverlay').classList.add('open');
+};
+window.closeEditModal = function() { document.getElementById('editModalOverlay').classList.remove('open'); };
+window.submitEdit = async function() {
+  const id = document.getElementById('editId').value;
+  const name   = document.getElementById('editName').value.trim();
+  const email  = document.getElementById('editEmail').value.trim();
+  const visits = parseInt(document.getElementById('editVisits').value) || 0;
+  await fbUpdate(id, { name, email, visits });
+  closeEditModal();
+  showToast('✅ Modifications enregistrées');
+};
+window.deleteClient = async function() {
+  const id = document.getElementById('editId').value;
+  const c = clients.find(x => x._docId === id);
+  if (!confirm(`Supprimer ${c?.name} ?`)) return;
+  await fbDelete(id);
+  closeEditModal();
+  showToast('🗑️ Client supprimé');
+};
+window.confirmDelete = async function(id) {
+  const c = clients.find(x => x._docId === id);
+  if (!confirm(`Supprimer ${c?.name} ?`)) return;
+  await fbDelete(id);
+  showToast('🗑️ Client supprimé');
+};
+
+// ══════════════════════════════════════════════
+//  INSCRIPTION (ADMIN)
+// ══════════════════════════════════════════════
+window.submitRegister = async function() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const errEl = document.getElementById('reg-error');
+  errEl.style.display = 'none';
+  if (!name || !email) { errEl.textContent='⚠️ Veuillez remplir tous les champs.'; errEl.style.display='block'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent='⚠️ Adresse email invalide.'; errEl.style.display='block'; return; }
+  if (clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase())) { errEl.textContent='⚠️ Ce nom est déjà utilisé — choisissez un autre nom.'; errEl.style.display='block'; return; }
+  if (clients.find(c => c.email.toLowerCase() === email.toLowerCase())) { errEl.textContent='⚠️ Cet email est déjà utilisé — choisissez un autre email.'; errEl.style.display='block'; return; }
+  const code3 = genCode();
+  await fbAdd({ name, email, visits: 0, createdAt: new Date().toISOString(), source: 'register', code: code3 });
+  resetRegForm();
+  showToast(`✅ ${name} inscrit(e) avec succès !`);
+  confetti();
+  navigate('dashboard');
+};
+window.resetRegForm = function() {
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-email').value = '';
+  document.getElementById('reg-error').style.display = 'none';
+};
+
+// ══════════════════════════════════════════════
+//  QR CODE
+// ══════════════════════════════════════════════
+function getRegisterURL() {
+  return window.location.href.split('?')[0] + '?page=register';
+}
+window.downloadQR = function() {
+  const canvas = document.getElementById('qrCanvas');
+  const a = document.createElement('a'); a.href = canvas.toDataURL(); a.download = 'qr-inscription.png'; a.click();
+};
+window.copyQrLink = function() {
+  navigator.clipboard.writeText(getRegisterURL()).then(() => showToast('📋 Lien copié !'));
+};
+
+// ══════════════════════════════════════════════
+//  CONFETTI
+// ══════════════════════════════════════════════
+function confetti() {
+  const colors = ['#8B6355','#A07860','#6B4C3B','#C4A882','#E8D9CC','#C9A96E'];
+  for (let i = 0; i < 55; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${8+Math.random()*8}px;height:${8+Math.random()*8}px;animation-delay:${Math.random()*1.2}s;animation-duration:${2+Math.random()*1.5}s;`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  PURE JS QR GENERATOR
+// ══════════════════════════════════════════════
+function renderQRCode() {
+  const url = getRegisterURL();
+  const canvas = document.getElementById('qrCanvas');
+  if (canvas) drawQRCode(canvas, url, 200);
+}
+
+function drawQRCode(canvas, text, size) {
+  const matrix = generateQRMatrix(text);
+  if (!matrix) return;
+  const ctx = canvas.getContext('2d');
+  const n = matrix.length;
+  canvas.width = size; canvas.height = size;
+  const cell = size / n;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,size,size);
+  ctx.fillStyle = '#000';
+  for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (matrix[r][c]) ctx.fillRect(c*cell,r*cell,cell,cell);
+}
+
+function generateQRMatrix(text) {
+  const data = encodeUTF8(text);
+  const version = getVersion(data.length);
+  if (!version) return null;
+  const ec = ecBlocks(version);
+  const msg = buildMessage(data, version, ec);
+  const size = version*4+17;
+  let matrix = Array.from({length:size},()=>new Array(size).fill(null));
+  placeFinders(matrix,size); placeAlignments(matrix,version,size);
+  placeTiming(matrix,size); placeFormat(matrix,size,0);
+  placeData(matrix,msg,size);
+  const mask = bestMask(matrix,size);
+  applyMask(matrix,mask,size); placeFormat(matrix,size,mask);
+  return matrix.map(r=>r.map(v=>v===1||v===true));
+}
+
+function encodeUTF8(s){const e=new TextEncoder();return Array.from(e.encode(s));}
+function getVersion(len){for(let v=1;v<=10;v++)if(len<=capacity(v))return v;return null;}
+function capacity(v){const caps=[17,32,53,78,106,134,154,192,230,271];return caps[v-1]||0;}
+function ecBlocks(v){const t=[[7,10],[10,16],[15,26],[20,36],[26,48],[36,64],[40,72],[48,88],[60,110],[74,130]];return t[v-1]||t[0];}
+
+function buildMessage(data,version,ec){
+  const cap=capacity(version);
+  const padded=[0x40|(data.length>>4),(data.length&0xf)<<4,...data.slice(0,cap)];
+  while(padded.length<ec[1])padded.push(padded.length%2===0?0xEC:0x11);
+  const ecBytes=reedSolomon(padded,ec[0]);
+  return [...padded,...ecBytes];
+}
+
+function reedSolomon(data,ecCount){
+  const GF=new Uint8Array(256),EXP=new Uint8Array(256);
+  let x=1;for(let i=0;i<255;i++){EXP[i]=x;GF[x]=i;x=x<<1;if(x&256)x^=285;x&=255;}
+  const poly=[1];for(let i=0;i<ecCount;i++){const t=[1,EXP[i]];const n=[];for(let a=0;a<poly.length+1;a++)n.push(0);for(let a=0;a<poly.length;a++)for(let b=0;b<t.length;b++){const p=a+b;n[p]^=poly[a]&&t[b]?EXP[(GF[poly[a]]+GF[t[b]])%255]:0;}poly.splice(0,poly.length,...n);}
+  const msg=[...data,...new Array(ecCount).fill(0)];
+  for(let i=0;i<data.length;i++){const c=msg[i];if(!c)continue;for(let j=1;j<poly.length;j++)msg[i+j]^=EXP[(GF[c]+GF[poly[j]])%255]||0;}
+  return msg.slice(data.length);
+}
+
+function placeFinders(m,s){[[0,0],[s-7,0],[0,s-7]].forEach(([r,c])=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++)m[r+i][c+j]=(i===0||i===6||j===0||j===6||((i>=2&&i<=4)&&(j>=2&&j<=4)))?1:0;for(let i=-1;i<=7;i++){if(r+i>=0&&r+i<s){if(c-1>=0)m[r+i][c-1]=0;if(c+7<s)m[r+i][c+7]=0;}if(c+i>=0&&c+i<s){if(r-1>=0)m[r-1][c+i]=0;if(r+7<s)m[r+7][c+i]=0;}}});}
+
+function placeAlignments(m,v,s){if(v<2)return;const pos=[6,18,22,26,30,34,38,42,46][v-2];if(!pos)return;[[pos,pos]].forEach(([r,c])=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)m[r+i][c+j]=(i===-2||i===2||j===-2||j===2||(!i&&!j))?1:0;});}
+
+function placeTiming(m,s){for(let i=8;i<s-8;i++){if(m[6][i]===null)m[6][i]=i%2===0?1:0;if(m[i][6]===null)m[i][6]=i%2===0?1:0;}}
+
+function placeFormat(m,s,mask){const fmt=formatBits(mask);[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]].forEach(([r,c],i)=>{m[r][c]=fmt[i];});[[8,s-1],[8,s-2],[8,s-3],[8,s-4],[8,s-5],[8,s-6],[8,s-7],[s-8,8],[s-7,8],[s-6,8],[s-5,8],[s-4,8],[s-3,8],[s-2,8],[s-1,8]].forEach(([r,c],i)=>{m[r][c]=fmt[i];});m[s-8][8]=1;}
+
+function formatBits(mask){const d=((1<<3)|mask)<<10;let r=d;for(let i=14;i>=10;i--)if(r&(1<<i))r^=1335<<(i-10);const full=((d|r)^21522)>>>0;return Array.from({length:15},(_,i)=>(full>>(14-i))&1);}
+
+function placeData(m,msg,s){const bits=msg.flatMap(b=>Array.from({length:8},(_,i)=>(b>>(7-i))&1));let bi=0;let up=true;for(let col=s-1;col>=0;col-=2){if(col===6)col--;for(let row=0;row<s;row++){const r=up?s-1-row:row;for(let c=col;c>=col-1;c--){if(m[r][c]===null&&bi<bits.length){m[r][c]=bits[bi++];}}}}up=!up;}
+
+function applyMask(m,mask,s){const fn=[
+  (r,c)=>(r+c)%2===0,(r,c)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,
+  (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,(r,c)=>(r*c)%2+(r*c)%3===0,
+  (r,c)=>((r*c)%2+(r*c)%3)%2===0,(r,c)=>((r+c)%2+(r*c)%3)%2===0
+][mask];
+for(let r=0;r<s;r++)for(let c=0;c<s;c++)if(typeof m[r][c]==='number'&&m[r][c]!==null&&fn(r,c))m[r][c]^=1;}
+
+function bestMask(m,s){let best=0,bestScore=Infinity;for(let mask=0;mask<8;mask++){const t=m.map(r=>[...r]);applyMask(t,mask,s);const score=penalty(t,s);if(score<bestScore){bestScore=score;best=mask;}}return best;}
+
+function penalty(m,s){let p=0;for(let r=0;r<s;r++){for(let c=0;c<s-4;c++){const v=m[r][c];let run=1;while(c+run<s&&m[r][c+run]===v)run++;if(run>=5)p+=run-2;}for(let c=0;c<s-1;c++)if(m[r][c]===m[r][c+1]&&m[r][c]===m[r+1]?.[c]&&m[r][c]===m[r+1]?.[c+1])p+=3;}let dark=0;for(let r=0;r<s;r++)for(let c=0;c<s;c++)if(m[r][c])dark++;const pct=Math.abs(dark/(s*s)*100-50);p+=Math.floor(pct/5)*10;return p;}
+
+</script>
+</body>
+</html>
